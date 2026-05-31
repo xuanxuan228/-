@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}MediaOps - AI 新媒体运营助手{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Hero -->
+    <div class="hero-card mb-5">
+        <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 12px; font-weight: 600;">
+            新媒体内容引擎
+        </p>
+        <h1>
+            从选题到发布<br>
+            <span class="accent">一站完成</span>
+        </h1>
+        <p class="subtitle">
+            AI 驱动的校园新媒体创作工具。选题策划、标题生成、视频脚本、
+            多平台文案，让内容创作更高效。
+        </p>
+        <a href="{{ url_for('generate') }}" class="btn btn-primary btn-lg mt-3">
+            开始创作 <i class="bi bi-arrow-right-short" style="font-size:18px;vertical-align:-2px;"></i>
+        </a>
+    </div>
+
+    <!-- 快捷入口 -->
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('generate') }}" class="text-decoration-none">
+                <div class="quick-card text-center p-4">
+                    <div class="icon-wrapper" style="color: var(--accent);"><i class="bi bi-lightbulb"></i></div>
+                    <div class="label">选题策划</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('generate') }}" class="text-decoration-none">
+                <div class="quick-card text-center p-4">
+                    <div class="icon-wrapper" style="color: var(--success);"><i class="bi bi-type"></i></div>
+                    <div class="label">爆款标题</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('generate') }}" class="text-decoration-none">
+                <div class="quick-card text-center p-4">
+                    <div class="icon-wrapper" style="color: var(--warning);"><i class="bi bi-camera-reels"></i></div>
+                    <div class="label">视频脚本</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('generate') }}" class="text-decoration-none">
+                <div class="quick-card text-center p-4">
+                    <div class="icon-wrapper" style="color: var(--danger);"><i class="bi bi-pencil"></i></div>
+                    <div class="label">多平台文案</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- 统计 + 最近 -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="stat-card">
+                <div class="number" style="color: var(--accent);">{{ today_count }}</div>
+                <div class="label">今日生成</div>
+            </div>
+        </div>
+        <div class="col-md-8 mb-4">
+            <div class="card" style="height: 100%;">
+                <div class="card-header">
+                    <i class="bi bi-clock me-2" style="color: var(--accent);"></i>最近记录
+                </div>
+                <div class="card-body p-0">
+                    {% if recent %}
+                    <div class="list-group list-group-flush">
+                        {% for r in recent %}
+                        <div class="list-group-item" style="background: transparent; border-color: var(--border-subtle); padding: 14px 20px;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="badge badge-{{ 'primary' if r.record_type=='topic' else 'success' if r.record_type=='headline' else 'warning' if r.record_type=='script' else 'info' }}">
+                                        {{ {'topic':'选题','headline':'标题','script':'脚本','copywriting':'文案','hashtag':'标签','plan':'计划','reply':'回复'}[r.record_type] }}
+                                    </span>
+                                    <span style="font-size: 14px;">{{ r.theme[:35] }}{% if r.theme|length > 35 %}&hellip;{% endif %}</span>
+                                </div>
+                                <small style="color: var(--text-muted);">{{ r.created_at.strftime('%m-%d %H:%M') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                        <div style="font-size: 32px; margin-bottom: 12px;"><i class="bi bi-inbox"></i></div>
+                        <p style="margin-bottom: 16px;">还没有生成记录</p>
+                        <a href="{{ url_for('generate') }}" class="btn btn-primary btn-sm">开始创作</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

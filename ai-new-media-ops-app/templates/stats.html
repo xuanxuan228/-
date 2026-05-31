@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}数据 - MediaOps{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div style="margin-bottom: 32px;">
+        <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 4px;">
+            使用数据
+        </p>
+        <h3 style="font-weight: 700; letter-spacing: -0.02em;">近30天统计</h3>
+    </div>
+
+    <!-- 总览 -->
+    <div class="row g-3 mb-4">
+        <div class="col-4 col-md-2">
+            <div class="stat-card">
+                <div class="number" style="color: var(--accent);">{{ total_generations }}</div>
+                <div class="label">总生成</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="stat-card">
+                <div class="number" style="color: var(--success);">{{ total_topics }}</div>
+                <div class="label">选题</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="stat-card">
+                <div class="number" style="color: #06b6d4;">{{ total_headlines }}</div>
+                <div class="label">标题</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="stat-card">
+                <div class="number" style="color: var(--warning);">{{ total_scripts }}</div>
+                <div class="label">脚本</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="stat-card">
+                <div class="number" style="color: var(--danger);">{{ total_copys }}</div>
+                <div class="label">文案</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="stat-card">
+                <div class="number" style="color: var(--text-secondary);">{{ total_hashtags }}</div>
+                <div class="label">标签</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 趋势图 -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-graph-up me-2" style="color: var(--accent);"></i>每日生成趋势
+        </div>
+        <div class="card-body">
+            <canvas id="trendChart" height="280"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    var ctx = document.getElementById('trendChart').getContext('2d');
+    var dates  = {{ dates|safe }};
+    var counts = {{ counts|safe }};
+
+    var gradient = ctx.createLinearGradient(0, 0, 0, 280);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.25)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.01)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: '生成数',
+                data: counts,
+                borderColor: '#3b82f6',
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 3,
+                pointBackgroundColor: '#3b82f6',
+                pointBorderColor: '#0a0a0a',
+                pointBorderWidth: 2,
+                pointHoverRadius: 6,
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            interaction: {
+                intersect: false,
+                mode: 'index',
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1c1c1c',
+                    titleColor: '#f5f5f5',
+                    bodyColor: '#999',
+                    borderColor: '#333',
+                    borderWidth: 1,
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.04)' },
+                    ticks: { color: '#666', font: { size: 11 } },
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.04)' },
+                    ticks: {
+                        color: '#666',
+                        font: { size: 11 },
+                        stepSize: 1,
+                    },
+                }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

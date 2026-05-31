@@ -1,0 +1,11 @@
+"""
+Flask 扩展初始化
+"""
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager
+
+db = SQLAlchemy()
+login_manager = LoginManager()
+login_manager.login_view = 'login'
+login_manager.login_message = '请先登录后再访问此页面。'

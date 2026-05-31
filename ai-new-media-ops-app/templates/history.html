@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}记录 - MediaOps{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-archive me-2" style="color: var(--accent);"></i>历史生成记录</span>
+            <small style="color: var(--text-muted);">共 {{ records.total }} 条</small>
+        </div>
+        <div class="card-body p-0">
+            {% if records.items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>类型</th>
+                            <th>平台</th>
+                            <th>主题</th>
+                            <th>时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in records.items %}
+                        <tr>
+                            <td>
+                                <span class="badge badge-{{ 'primary' if r.record_type=='topic' else 'success' if r.record_type=='headline' else 'warning' if r.record_type=='script' else 'info' }}">
+                                    {{ {'topic':'选题','headline':'标题','script':'脚本','copywriting':'文案','hashtag':'标签','plan':'计划','reply':'回复'}[r.record_type] }}
+                                </span>
+                            </td>
+                            <td>{{ r.platform }}</td>
+                            <td>{{ r.theme[:40] }}{% if r.theme|length > 40 %}&hellip;{% endif %}</td>
+                            <td style="color: var(--text-muted); font-size: 13px;">{{ r.created_at.strftime('%m-%d %H:%M') }}</td>
+                            <td>
+                                <button class="btn btn-outline-secondary btn-sm view-detail" data-id="{{ r.id }}">
+                                    查看
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if records.pages > 1 %}
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        <li class="page-item {{ 'disabled' if not records.has_prev }}">
+                            <a class="page-link" href="?page={{ records.prev_num }}">上一页</a>
+                        </li>
+                        {% for p in records.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if p %}
+                            <li class="page-item {{ 'active' if p == records.page }}">
+                                <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        <li class="page-item {{ 'disabled' if not records.has_next }}">
+                            <a class="page-link" href="?page={{ records.next_num }}">下一页</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div style="text-align: center; padding: 64px 20px; color: var(--text-muted);">
+                <div style="font-size: 36px; margin-bottom: 12px;"><i class="bi bi-inbox"></i></div>
+                <p>还没有生成记录</p>
+                <a href="{{ url_for('generate') }}" class="btn btn-primary">开始创作</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="font-weight:600;">记录详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detailLoading" class="text-center py-4">
+                    <div class="spinner-border"></div>
+                </div>
+                <div id="detailContent" class="d-none">
+                    <div class="row mb-4" style="font-size: 13px; color: var(--text-muted);">
+                        <div class="col-auto"><strong style="color: var(--text-secondary);">类型</strong> <span id="detailType"></span></div>
+                        <div class="col-auto"><strong style="color: var(--text-secondary);">平台</strong> <span id="detailPlatform"></span></div>
+                        <div class="col-auto"><strong style="color: var(--text-secondary);">时间</strong> <span id="detailTime"></span></div>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                        <strong>主题：</strong><span id="detailTheme"></span>
+                    </p>
+                    <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 8px;">
+                        生成内容
+                    </div>
+                    <pre id="detailOutput" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px; color: var(--text-primary); white-space: pre-wrap; font-family: var(--font-sans); font-size: 14px; line-height: 1.8; max-height: 400px; overflow-y: auto;"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    document.querySelectorAll('.view-detail').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+            var id = this.dataset.id;
+            var modal = new bootstrap.Modal(document.getElementById('detailModal'));
+            modal.show();
+            document.getElementById('detailLoading').classList.remove('d-none');
+            document.getElementById('detailContent').classList.add('d-none');
+
+            try {
+                var resp = await fetch('/api/record/' + id);
+                var data = await resp.json();
+                document.getElementById('detailType').textContent = data.record_type;
+                document.getElementById('detailPlatform').textContent = data.platform;
+                document.getElementById('detailTime').textContent = data.created_at;
+                document.getElementById('detailTheme').textContent = data.theme;
+                document.getElementById('detailOutput').textContent =
+                    (data.output_data && data.output_data.result) || '';
+                document.getElementById('detailLoading').classList.add('d-none');
+                document.getElementById('detailContent').classList.remove('d-none');
+            } catch (err) {
+                alert('加载失败：' + err.message);
+            }
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}登录 - MediaOps{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="margin-top: 80px;">
+    <div class="col-md-5 col-lg-4">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <div style="font-size: 40px; color: var(--accent); margin-bottom: 16px;">
+                <i class="bi bi-hexagon-fill"></i>
+            </div>
+            <h2 style="font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px;">MediaOps</h2>
+            <p style="color: var(--text-muted); font-size: 14px;">AI 驱动的新媒体内容引擎</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-5">
+                <h5 style="font-weight: 600; margin-bottom: 24px;">登录</h5>
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label">用户名</label>
+                        <input type="text" name="username" class="form-control" placeholder="输入用户名" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">密码</label>
+                        <input type="password" name="password" class="form-control" placeholder="输入密码" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" style="padding: 14px;">
+                        登录
+                    </button>
+                </form>
+                <p style="text-align: center; margin-top: 20px; margin-bottom: 0; font-size: 13px; color: var(--text-muted);">
+                    还没有账号？<a href="{{ url_for('register') }}">创建账号</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
